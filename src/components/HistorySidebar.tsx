@@ -9,6 +9,7 @@ export interface HistoryItem {
   title: string;
   date: string;
   content: string;
+  targetDir?: string;
 }
 
 interface HistorySidebarProps {

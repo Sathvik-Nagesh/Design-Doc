@@ -22,7 +22,7 @@
 
 - **Frontend**: React + TypeScript + Vite
 - **Styling**: Tailwind CSS + Shadcn UI
-- **AI Model**: OpenRouter (x-ai/grok-4.1)
+- **AI Model**: OpenRouter (Meta Llama 3.3 70B Instruct - Free Tier)
 - **Diagrams**: Mermaid.js
 - **Export**: `docx`, `react-to-print`, `file-saver`
 

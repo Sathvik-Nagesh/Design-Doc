@@ -9,13 +9,14 @@ import mammoth from 'mammoth';
 import { refineFeatureRequest } from '@/services/ai';
 
 interface InputFormProps {
-  onGenerate: (data: { title: string; details: string; context?: string }) => void;
+  onGenerate: (data: { title: string; details: string; context?: string; targetDir?: string }) => void;
   isGenerating: boolean;
 }
 
 const InputForm: React.FC<InputFormProps> = ({ onGenerate, isGenerating }) => {
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
+  const [targetDir, setTargetDir] = useState('');
   const [contextFile, setContextFile] = useState<File | null>(null);
   const [isRefining, setIsRefining] = useState(false);
 
@@ -39,7 +40,7 @@ const InputForm: React.FC<InputFormProps> = ({ onGenerate, isGenerating }) => {
       setDetails(refinedText);
     } catch (error) {
       console.error("Failed to refine prompt:", error);
-      alert("Failed to refine prompt. Please check your API key.");
+      alert(`Failed to refine prompt. Error: ${(error as Error).message}\nPlease check your API key and connection.`);
     } finally {
       setIsRefining(false);
     }
@@ -59,7 +60,7 @@ const InputForm: React.FC<InputFormProps> = ({ onGenerate, isGenerating }) => {
       }
     }
 
-    onGenerate({ title, details, context: contextContent });
+    onGenerate({ title, details, context: contextContent, targetDir });
   };
 
   return (
@@ -148,6 +149,22 @@ const InputForm: React.FC<InputFormProps> = ({ onGenerate, isGenerating }) => {
             required
             className="min-h-[200px] bg-white/80 resize-none"
           />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="targetDir">
+            Target Directory / Location (Optional)
+          </Label>
+          <Input
+            id="targetDir"
+            placeholder="e.g., src/components/features/ or @/modules/auth"
+            className="bg-white/80"
+            value={targetDir}
+            onChange={(e) => setTargetDir(e.target.value)}
+          />
+          <p className="text-[11px] text-slate-500">
+            Specify where this feature should be implemented to help the Coding Agent know exactly where to work.
+          </p>
         </div>
       </CardContent>
       <CardFooter>

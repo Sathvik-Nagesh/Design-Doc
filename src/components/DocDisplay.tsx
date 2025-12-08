@@ -1,20 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Copy, Download, FileText, Eye, Code, Printer, FileType } from 'lucide-react';
+import { Copy, Download, FileText, Eye, Code, Printer, FileType, Sparkles } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import ReactMarkdown from 'react-markdown';
 import Mermaid from './Mermaid';
 import { useReactToPrint } from 'react-to-print';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
+import { generateAgentPrompt } from '@/services/ai';
 
 interface DocDisplayProps {
   content: string;
+  targetDir?: string;
 }
 
-const DocDisplay: React.FC<DocDisplayProps> = ({ content }) => {
-  const [mode, setMode] = useState<'raw' | 'preview'>('preview');
+const DocDisplay: React.FC<DocDisplayProps> = ({ content, targetDir }) => {
+  const [mode, setMode] = useState<'raw' | 'preview' | 'agent'>('preview');
   const printRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -26,7 +28,11 @@ const DocDisplay: React.FC<DocDisplayProps> = ({ content }) => {
   }, [content, mode]);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(content);
+    if (mode === 'agent') {
+      navigator.clipboard.writeText(generateAgentPrompt(content, targetDir));
+    } else {
+      navigator.clipboard.writeText(content);
+    }
   };
 
   const handleDownloadMd = () => {
@@ -123,6 +129,15 @@ const DocDisplay: React.FC<DocDisplayProps> = ({ content }) => {
               <Code className="mr-2 h-3 w-3" />
               Raw
             </Button>
+            <Button
+              variant={mode === 'agent' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setMode('agent')}
+              className="h-7 text-xs"
+            >
+              <Sparkles className="mr-2 h-3 w-3" />
+              Agent Prompt
+            </Button>
           </div>
         </div>
         <div className="flex gap-2">
@@ -153,6 +168,19 @@ const DocDisplay: React.FC<DocDisplayProps> = ({ content }) => {
               className="min-h-[600px] w-full resize-none border-0 p-6 font-mono text-sm leading-relaxed focus-visible:ring-0 bg-slate-50/30 text-slate-800"
             />
             <div ref={bottomRef} />
+          </div>
+        ) : mode === 'agent' ? (
+          <div className="relative">
+             <div className="p-4 bg-blue-50 border-b border-blue-100 text-sm text-blue-800 flex items-center gap-2">
+               <Sparkles className="h-4 w-4" />
+               <p>Copy this prompt and paste it into your AI Coding Agent (Cursor, Windsurf, Copilot) to implement this feature.</p>
+             </div>
+             <Textarea
+               readOnly
+               value={generateAgentPrompt(content, targetDir)}
+               className="min-h-[600px] w-full resize-none border-0 p-6 font-mono text-sm leading-relaxed focus-visible:ring-0 bg-slate-50/30 text-slate-800"
+             />
+             <div ref={bottomRef} />
           </div>
         ) : (
           <div ref={printRef} className="min-h-[600px] w-full p-8 prose prose-slate max-w-none dark:prose-invert print:p-0">

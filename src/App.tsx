@@ -40,7 +40,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleGenerate = async (data: { title: string; details: string; context?: string }) => {
+  const handleGenerate = async (data: { title: string; details: string; context?: string; targetDir?: string }) => {
     setIsGenerating(true);
     setGeneratedContent('');
     
@@ -49,13 +49,14 @@ function App() {
       id: Date.now().toString(),
       title: data.title,
       date: new Date().toLocaleDateString(),
-      content: ''
+      content: '',
+      targetDir: data.targetDir
     };
     
     // Add to history immediately
     setHistory(prev => [newItem, ...prev]);
 
-    await generateDesignDoc(apiKey, data.title, data.details, data.context, (chunk) => {
+    await generateDesignDoc(apiKey, data.title, data.details, data.context, data.targetDir, (chunk) => {
       setGeneratedContent(prev => {
         const newContent = prev + chunk;
         // Update history item content in real-time
@@ -128,7 +129,7 @@ function App() {
             {!generatedContent ? (
               <InputForm onGenerate={handleGenerate} isGenerating={isGenerating} />
             ) : (
-              <DocDisplay content={generatedContent} />
+              <DocDisplay content={generatedContent} targetDir={history[0]?.targetDir} />
             )}
           </div>
 
